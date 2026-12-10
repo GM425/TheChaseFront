@@ -5,8 +5,9 @@ import { RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Lobby } from './components/lobby/lobby';
 import { Game } from './components/game/game';
-import { RoomService } from './services/room-service';
-import { Room } from './models/room';
+import { TablesService } from './services/tables-service';
+import { Table } from './models/table';
+import { Socket } from 'socket.io-client';
 
 @Component({
   selector: 'app-root',
@@ -21,8 +22,11 @@ export class App implements OnInit, OnDestroy {
   score = 0;
   turnMessage = 'Waiting ...';
   lobbyStatus = '';
-  gameStarted = false;
+  tableJoined = signal(false);
+  tableId = 0;
+  gameStarted = signal(false);
   myTurn = false;
+  socketId = "";
 
   //Game Properties local after started
   birch = 100;
@@ -32,23 +36,48 @@ export class App implements OnInit, OnDestroy {
   chaseCardsClaimed = [];
   pot = 0;
   handTotalPot = 0;
-  roomsOpen = signal<Room[]>([]);
+  tablesOpen = signal<Table[]>([]);
+  playersCurrent = signal<[]>([])
   chosenRoom = '';
 
   private subscriptions = new Subscription();
   constructor(
     public gameSocket: GameSocket,
-    public roomService: RoomService,
+    public tablesService: TablesService,
   ) {}
 
   ngOnInit(): void {
     this.gameSocket.connect();
-    this.roomService.getRoomsOpen().subscribe({
-      next: (rooms) => {
-        console.log(rooms);
-        this.roomsOpen.set(rooms);
-        console.log('rooms');
-        console.log(this.roomsOpen);
+
+    this.gameSocket.onTableUpdated((data) => {
+      this.playersCurrent.set(data.playersCurrent);
+    });
+
+    this.gameSocket.onGameStarted((data) => {
+      console.log(data.message);
+      this.gameStarted.set(true);
+    });
+
+    // this.socketId = this.gameSocket.getSocketId()
+    this.gameSocket.onTableJoined((data) => {
+      this.tableId = data.tableId;
+      console.log("check 53 table");
+      console.log(data.table)
+      this.tableJoined.set(true);
+      // if (data.table.playersCurrent.length === data.table.playersTotal){
+      //   this.gameStarted.set(true)
+      // }
+      console.log(data.message);
+      console.log(this.tableId);
+      console.log(data.tableId);
+    });
+
+    this.tablesService.getRoomsOpen().subscribe({
+      next: (tables) => {
+        console.log(tables);
+        this.tablesOpen.set(tables);
+        console.log('tables line 62');
+        console.log(this.tablesOpen());
       },
       error: (error) => {
         console.error('FAILED TO GET PLAYERS:', error);
@@ -63,7 +92,7 @@ export class App implements OnInit, OnDestroy {
 
     this.subscriptions.add(
       this.gameSocket.gameStarted$.subscribe((state) => {
-        this.gameStarted = true;
+        this.gameStarted.set(true);
         this.updateUI(state);
       }),
     );
@@ -81,24 +110,28 @@ export class App implements OnInit, OnDestroy {
     );
   }
 
-  joinGame(): void {
+  joinTable(tableId: number): void {
+    console.log('join game ran');
+    this.gameSocket.joinTable(tableId);
+    console.log("this socket id")
+    // console.log(this.gameSocket.getSocketId())
     // if (!this.roomId.trim()) {
     //   console.log();
     //   alert('Please enter a room code!');
     //   return;
     // }
-    this.roomService.getRoomsOpen().subscribe({
-      next: (rooms) => {
-        this.roomsOpen.set(rooms);
-        // this.chosenRoom = this.roomsOpen[0].name;
-        console.log(rooms);
-      },
-      error: (error) => {
-        console.error('FAILED TO GET PLAYERS:', error);
-      },
-    });
+    // this.roomService.getRoomsOpen().subscribe({
+    //   next: (rooms) => {
+    //     this.roomsOpen.set(rooms);
+    //     // this.chosenRoom = this.roomsOpen[0].name;
+    //     console.log(rooms);
+    //   },
+    //   error: (error) => {
+    //     console.error('FAILED TO GET PLAYERS:', error);
+    //   },
+    // });
 
-    this.gameSocket.joinRoom(this.chosenRoom);
+    // this.gameSocket.joinRoom(this.chosenRoom);
   }
 
   takeTurn(): void {

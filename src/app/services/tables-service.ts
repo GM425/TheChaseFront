@@ -1,17 +1,17 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Room } from '../models/room';
+import { Table } from '../models/table';
 import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
-export class RoomService {
-  private apiUrl = 'http://localhost:3000/rooms';
-  
+export class TablesService {
+  private apiUrl = 'http://localhost:3000/tables';
+
   constructor(private http: HttpClient) {}
 
-  getRoomsOpen(): Observable<Room[]> {
-    return this.http.get<Room[]>(this.apiUrl);
+  getRoomsOpen(): Observable<Table[]> {
+    return this.http.get<Table[]>(this.apiUrl);
   }
 }
