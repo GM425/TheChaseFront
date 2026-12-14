@@ -1,7 +1,28 @@
-<main class="main">
-
+<div>
+<div class="banner">
+  <button (click) = "resetDeck()">reset deck</button>
+  <button (click) = "drawHand()">draw 3</button>
+  <button (click) = "drawCard()">draw 1</button>
+  <button (click) = "clearHand()">clear</button>
+  <!-- <button (click) = "shuffleDeck({{this.deck}})">shuffle</button> -->
+  <br/>
+  <p>{{deckType()}}</p><button (click) = "changeTypeStandard()">Standard</button><button  (click) = "changeTypeDenOfThieves()">Den Of Thieves</button>
+</div>
 <br/>
-@if (gameStarted() && tableJoined()) {
+<div class="hand-container">
+    @for (card of hand(); track card.id){
+      <div class="card-container">
+
+    <img class="card" src={{card.image}} alt="{{card.type}} card">
+    <button class="cardButton">Place Card</button>
+</div>
+
+  }
+</div>
+
+
+
+<!-- @if (gameStarted() && tableJoined()) {
   <p>game ran</p>
   <app-game></app-game>
 } @else if(tableJoined()){
@@ -22,95 +43,9 @@
               <button (click)="joinTable(table.id)">Join Table</button>
         </div> 
     }
-}  
-  <!-- <app-lobby></app-lobby>
-  <p>if ran</p> -->
-  <!-- <div id="lobby">
-    <input
-      type="text"
-      [(ngModel)]="roomId"
-      placeholder="Enter Room Code (e.g., 123)"
-    />
-
-    <button (click)="joinGame()">Join Room</button>
-
-    <p>{{ lobbyStatus }}</p>
-  </div> -->
-  <!-- }  -->
-  <!-- @else if(tableJoined()){
-            <p>if else ran</p>
-
-  <div id="lobby">
-    <div class="header">
-      <h1>The Chase Card Game</h1>
-    </div> -->
-    <!-- @if (tableJoined()){
-
-    } @else {
-
-    } -->
-    <!-- <input
-      type="text"
-      [(ngModel)]="roomId"
-      placeholder=""
-    /> -->
-    <!-- (table.playersCurrent.length < table.playersTotal && tableJoined() && tableId !== table.id) -->
-    <!-- table.playersCurrent.length < table.playersTotal &&  -->
-    <!-- @for (table of tablesOpen(); track table.id){
-
-      @if (tableJoined()){
-        <div class="tableCard">
-          <h3>Table {{table.id}}</h3>
-          <p>Total Seats: {{table.playersTotal}}</p>
-          <p>Seats Open:{{table.playersTotal - table.playersCurrent.length}}</p>
-          @for (player of table.playersCurrent; track player.playerId){
-                  <p>{{player.playerName}}</p>
-          } @empty {
-                  <p>No players at table</p>
-          }
-              <p>You are at this table</p>
-        </div> -->
-      <!-- }  -->
-      <!-- @else {
-        <p>final else ran</p>
-  <div class="tableCard">
-            <p>final else ran</p>
-
-          <h3>Table {{table.id}}</h3>
-          <p>Total Seats: {{table.playersTotal}}</p>
-          <p>Seats Open:{{table.playersTotal - table.playersCurrent.length}}</p>
-          @for (player of table.playersCurrent; track player.playerId){
-                  <p>{{player.playerName}}</p>
-          } @empty {
-                  <p>No players at table</p>
-          }
-                            <button (click)="joinTable(table.id)">Join Table</button>
-
-        </div>
-      }  -->
-      
-      
-      <!-- @else {
-  <div class="tableCard">
-          <h3>Table {{table.tableId}}</h3>
-          <p>Total Seats: {{table.playersTotal}}</p>
-          <p>Seats Open:{{table.playersTotal - table.playersCurrent.length}}</p>
-          @for (player of table.playersCurrent; track player.playerId){
-                  <p>{{player.playerName}}</p>
-          } @empty {
-                  <p>No players at table</p>
-          }
-              <p>You are at this table</p>
-        </div>
-      } -->
-
-    <!-- }
-
-    <p>{{ lobbyStatus }}</p>
-  </div>
 } -->
 
-</main>
+      </div>
 
 
 <router-outlet />
