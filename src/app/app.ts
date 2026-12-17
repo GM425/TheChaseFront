@@ -26,15 +26,15 @@ export class App implements OnInit, OnDestroy {
   lobbyStatus = '';
   tableJoined = signal(false);
   tableId = 0;
-  gameStarted = signal(false);
   myTurn = false;
   socketId = '';
-  deckType = signal<string>('Standard');
+  deckType = signal<string>('Choose Deck Type Below');
   deck = signal<Card[]>([]);
   //Game Properties local after started
   birch = 100;
   players = 2;
   hand = signal<Card[]>([]);
+  gameStarted = signal<boolean>(false);
   chaseCardsLaid = [];
   chaseCardsClaimed = [];
   pot = 0;
@@ -113,6 +113,12 @@ export class App implements OnInit, OnDestroy {
     );
   }
 
+  startGame() {
+    let shuffledDeck = this.shuffleDeck(this.deck());
+    this.deck.set(shuffledDeck);
+    this.gameStarted.set(true);
+  }
+
   resetDeck() {
     window.alert('function ran');
     console.log('ran');
@@ -125,11 +131,25 @@ export class App implements OnInit, OnDestroy {
         thief: [4, 3, 2, 1, 0, 0, 0],
       },
       {
-        id: 1,
+        id: 2,
         name: 'Den Of Thieves',
         serpent: 0,
-        temptress: [1, 0, 0],
+        temptress: [0, 0, 0],
         thief: [5, 4, 3, 2, 2, 1, 1],
+      },
+      {
+        id: 3,
+        name: 'Just Serpents',
+        serpent: 4,
+        temptress: [0, 0, 0],
+        thief: [0, 0, 0, 0, 0, 0, 0],
+      },
+      {
+        id: 4,
+        name: 'Ladies Only',
+        serpent: 0,
+        temptress: [5, 3, 1],
+        thief: [0, 0, 0, 0, 0, 0, 0],
       },
     ];
     const cards: Card[] = [
@@ -316,13 +336,13 @@ export class App implements OnInit, OnDestroy {
 
     console.log(newDeck);
     console.log(newDeck);
-    let shuffledDeck = this.shuffleDeck(newDeck);
-    this.deck.set(shuffledDeck);
+    // let shuffledDeck = this.shuffleDeck(newDeck);
+    this.deck.set(newDeck);
 
     // console.log(deck);
   }
-  clearHand(){
-    this.hand.set([])
+  clearHand() {
+    this.hand.set([]);
   }
 
   shuffleDeck(deck: Card[]) {
@@ -343,11 +363,25 @@ export class App implements OnInit, OnDestroy {
   changeTypeStandard() {
     window.alert('change set');
     this.deckType.set('Standard');
+    this.resetDeck();
   }
 
   changeTypeDenOfThieves() {
     window.alert('change set');
     this.deckType.set('Den Of Thieves');
+    this.resetDeck();
+  }
+
+  changeTypeJustSerpents() {
+    window.alert('change set');
+    this.deckType.set('Just Serpents');
+    this.resetDeck();
+  }
+
+  changeTypeLadiesOnly() {
+    window.alert('change set');
+    this.deckType.set('Ladies Only');
+    this.resetDeck();
   }
 
   drawHand() {
