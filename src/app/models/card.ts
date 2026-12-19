@@ -1,19 +1,9 @@
+import { CardTypeName } from "./cardTypesList";
+
 export interface Card {
-  id: number;
-  type:
-    'Beggar'
-    | 'Worker'
-    | 'Farmer'
-    | 'Merchant'
-    | 'Banker'
-    | 'Lady'
-    | 'Lord'
-    | 'Priest'
-    | 'Noble'
-    | 'Chancellor'
-    | 'Serpent'
-    | 'Temptress'
-    | 'Thief';
+  instanceId: string;
+  cardTypeId: number;
+  type: CardTypeName;
   image: string;
   value: number;
 }

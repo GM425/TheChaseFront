@@ -5,34 +5,73 @@
   <!-- <button (click) = "shuffleDeck({{this.deck}})">shuffle</button> -->
   <br/>
   <p>{{deckType()}}</p>
-  @if (gameStarted()){
-    <p>Game Started, the deck is ready to draw</p>
-    <button (click) = "drawHand()">draw 3</button>
-    <button (click) = "drawCard()">draw 1</button>
-    <button (click) = "clearHand()">clear</button>
+  @if (waitingToPlace()){
+    <p>Please choose a card from your hand to place in the available area.</p>
   } @else {
-    <button (click) = "startGame()">Start Game</button>
-    <br />
-    <button (click) = "changeTypeStandard()">Standard</button>
-    <button (click) = "changeTypeDenOfThieves()">Den Of Thieves</button>
-    <button (click) = "changeTypeJustSerpents()">Just Serpents</button>
-    <button (click) = "changeTypeLadiesOnly()">Ladies Only</button>
+     @if (gameStarted()){
+        @if (currentPhase() === 'Buy-In' || currentPhase() === 'Bet 1' || currentPhase() === 'Bet 2' || currentPhase() === 'Bet 3' || currentPhase() === 'End Round'){
+       
+            <button (click) = "fold()">fold</button>
+            <button (click) = "goNextPhaseDraw()">continue to next phase</button>
+        } @else {
+              <button (click) = "drawCardHold()">Draw Card</button>
+            <button (click) = "goNextPhaseDraw()">Decline Draw</button>
+        }
+    <!-- <p>Game Started, the deck is ready to draw</p>
+    <button (click) = "drawHand()">draw 3</button>
+    <button (click) = "drawCardHold()">draw 1</button>
+    <button (click) = "clearHand()">clear</button> -->
+    } @else {
+        <button (click) = "startGame()">Start Game</button>
+        <br />
+        <button (click) = "changeTypeStandard()">Standard</button>
+        <button (click) = "changeTypeDenOfThieves()">Den Of Thieves</button>
+        <button (click) = "changeTypeJustSerpents()">Just Serpents</button>
+        <button (click) = "changeTypeLadiesOnly()">Ladies Only</button>
+      }
   }
+ 
   
 </div>
 <br/>
 @if (gameStarted()){
-  <div class="hand-container">
-    @for (card of hand(); track card.id){
+  <p>Current phase is {{currentPhase()}}</p>
+   <p class="title-container">Available Cards</p>
+    <div class="hand-container">
+      @for (card of availableCards(); track card.instanceId){
+        <div class="card-container">
+          <img class="card" src={{card.image}} alt="{{card.type}} card">
+          <button (click) = "removeCard(card.instanceId)" class="cardButton">Remove</button>
+        </div>
+      }
+  </div>
+  <p class="title-container">Hand</p>
+  @if (currentPhase() === 'Buy-In' || currentPhase() === 'Bet 1' || currentPhase() === 'Bet 2' || currentPhase() === 'Bet 3' ){
+      <div class="hand-container">
+   
+    @for (card of hand(); track card.instanceId){
       <div class="card-container">
         <img class="card" src={{card.image}} alt="{{card.type}} card">
-        <button class="cardButton">Place Card</button>
+        <!-- <button (click) = "placeCard(card.instanceId)" class="cardButton">Place Card</button> -->
       </div>
     }
 </div>
+  } @else {
+   <div class="hand-container">
+   
+    @for (card of hand(); track card.instanceId){
+      <div class="card-container">
+        <img class="card" src={{card.image}} alt="{{card.type}} card">
+        <button (click) = "placeCard(card.instanceId)" class="cardButton">Place Card</button>
+      </div>
+    }
+</div>
+  }
+
 } @else {
+  <p class="title-container">Deck Contents</p>
   <div class="hand-container">
-    @for (card of deck(); track card.id){
+    @for (card of deck(); track card.instanceId){
       <div class="card-container">
         <img class="card" src={{card.image}} alt="{{card.type}} card">
       </div>

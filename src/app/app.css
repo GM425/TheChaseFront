@@ -91,13 +91,20 @@ p {
 
 .card {
   margin-right: 10px;
-  padding: 10px;
+  padding: 20px;
   width: 50%;
-  background-color: grey;
 }
 
 .cardButton {
   width: 50%;
+}
+
+.title-container {
+  font-size:large;
+  font-weight: bold;
+  background-color: black;
+  color: white;
+  padding:4px;
 }
 
 .card-container {
@@ -113,6 +120,9 @@ p {
   align-items: center;
   flex-wrap: wrap;
   gap: 5px;
+  background-color: lightgray;
+  border-color: black;
+  border-width: 3pt;
 }
 
 .banner {

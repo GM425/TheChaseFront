@@ -10,6 +10,7 @@ import { Table } from './models/table';
 import { Card } from './models/card';
 import { DeckType } from './models/decktype';
 import { Socket } from 'socket.io-client';
+import { CardTypeName } from './models/cardTypesList';
 
 @Component({
   selector: 'app-root',
@@ -30,9 +31,11 @@ export class App implements OnInit, OnDestroy {
   socketId = '';
   deckType = signal<string>('Choose Deck Type Below');
   deck = signal<Card[]>([]);
+  availableCards = signal<Card[]>([]);
   //Game Properties local after started
   birch = 100;
   players = 2;
+  waitingToPlace = signal<boolean>(false);
   hand = signal<Card[]>([]);
   gameStarted = signal<boolean>(false);
   chaseCardsLaid = [];
@@ -42,6 +45,17 @@ export class App implements OnInit, OnDestroy {
   tablesOpen = signal<Table[]>([]);
   playersCurrent = signal<[]>([]);
   chosenRoom = '';
+  currentPhase = signal<string>('Initial');
+  phases = [
+    'Buy-In',
+    'Bet 1 Draw',
+    'Bet 1',
+    'Bet 2 Draw',
+    'Bet 2',
+    'Bet 3 Draw',
+    'Bet 3',
+    'End Round',
+  ];
 
   private subscriptions = new Subscription();
   constructor(
@@ -114,9 +128,36 @@ export class App implements OnInit, OnDestroy {
   }
 
   startGame() {
-    let shuffledDeck = this.shuffleDeck(this.deck());
-    this.deck.set(shuffledDeck);
-    this.gameStarted.set(true);
+    if (this.deckType() === 'Choose Deck Type Below') {
+      window.alert('Please choose a deck type before starting a game.');
+    } else {
+      let shuffledDeck = this.shuffleDeck(this.deck());
+      this.deck.set(shuffledDeck);
+      this.gameStarted.set(true);
+      this.drawHand();
+      // let index = this.phases.indexOf(this.currentPhase())
+      // console.log(index)
+      this.currentPhase.set('Buy-In');
+      // console.log(this.phases[index]);
+    }
+  }
+
+  goNextPhaseDraw() {
+    let index = this.phases.indexOf(this.currentPhase());
+    console.log(index);
+    if (this.phases.length === index + 1) {
+      console.log(this.phases);
+      this.currentPhase.set(this.phases[0]);
+      this.clearHand();
+      this.drawHand();
+      // this.drawCardHold();
+    } else {
+      this.currentPhase.set(this.phases[index + 1]);
+    }
+  }
+
+  drawCardHold() {
+    this.waitingToPlace.set(true);
   }
 
   resetDeck() {
@@ -152,7 +193,12 @@ export class App implements OnInit, OnDestroy {
         thief: [0, 0, 0, 0, 0, 0, 0],
       },
     ];
-    const cards: Card[] = [
+    const cards: {
+      id: number;
+      type: CardTypeName;
+      image: string;
+      value: number;
+    }[] = [
       {
         id: 1,
         type: 'Chancellor',
@@ -285,7 +331,14 @@ export class App implements OnInit, OnDestroy {
       let counter = 0;
       while (counter < i + 1) {
         counter++;
-        newDeck.push(cards[i]);
+        let newCard: Card = {
+          instanceId: crypto.randomUUID(),
+          cardTypeId: cards[i].id,
+          type: cards[i].type,
+          value: cards[i].value,
+          image: cards[i].image,
+        };
+        newDeck.push(newCard);
       }
     }
     //  for (let i = 10; i < 21; i++) {
@@ -299,7 +352,14 @@ export class App implements OnInit, OnDestroy {
 
     if (chosenType?.serpent && chosenType.serpent !== 0) {
       while (counter < chosenType.serpent) {
-        newDeck.push(cards[10]);
+        let newCard: Card = {
+          instanceId: crypto.randomUUID(),
+          cardTypeId: cards[10].id,
+          type: cards[10].type,
+          value: cards[10].value,
+          image: cards[10].image,
+        };
+        newDeck.push(newCard);
         counter++;
       }
     }
@@ -310,7 +370,14 @@ export class App implements OnInit, OnDestroy {
         if (chosenType.temptress[i] !== 0) {
           let counter = 0;
           while (counter < chosenType.temptress[i]) {
-            newDeck.push(cards[deckCounter]);
+            let newCard: Card = {
+              instanceId: crypto.randomUUID(),
+              cardTypeId: cards[deckCounter].id,
+              type: cards[deckCounter].type,
+              value: cards[deckCounter].value,
+              image: cards[deckCounter].image,
+            };
+            newDeck.push(newCard);
             counter++;
           }
         }
@@ -324,7 +391,14 @@ export class App implements OnInit, OnDestroy {
         if (chosenType.thief[i] !== 0) {
           let counter = 0;
           while (counter < chosenType.thief[i]) {
-            newDeck.push(cards[deckCounter]);
+            let newCard: Card = {
+              instanceId: crypto.randomUUID(),
+              cardTypeId: cards[deckCounter].id,
+              type: cards[deckCounter].type,
+              value: cards[deckCounter].value,
+              image: cards[deckCounter].image,
+            };
+            newDeck.push(newCard);
             counter++;
           }
         }
@@ -343,6 +417,7 @@ export class App implements OnInit, OnDestroy {
   }
   clearHand() {
     this.hand.set([]);
+    this.availableCards.set([]);
   }
 
   shuffleDeck(deck: Card[]) {
@@ -384,6 +459,26 @@ export class App implements OnInit, OnDestroy {
     this.resetDeck();
   }
 
+  removeCard(cardId: string): void {
+    let cardToPlace = this.availableCards().find((card) => card.instanceId === cardId);
+
+    if (!cardToPlace) return;
+
+    this.availableCards.update((cards) => cards.filter((card) => card.instanceId !== cardId));
+  }
+
+  placeCard(cardId: string): void {
+    let cardToPlace = this.hand().find((card) => card.instanceId === cardId);
+
+    if (!cardToPlace) return;
+
+    this.availableCards.update((cards) => [...cards, cardToPlace]);
+    this.hand.update((cards) => cards.filter((card) => card.instanceId !== cardId));
+    this.waitingToPlace.set(false);
+    this.drawCard();
+    this.goNextPhaseDraw();
+  }
+
   drawHand() {
     window.alert('draw hand ran');
     if (this.deck().length < 3) {
@@ -399,6 +494,12 @@ export class App implements OnInit, OnDestroy {
       console.log(this.hand());
       console.log(this.deck());
     }
+  }
+
+  fold() {
+    this.currentPhase.set(this.phases[0]);
+    this.clearHand();
+    this.drawHand();
   }
 
   drawCard() {
